@@ -52,7 +52,7 @@ function heroSelect(){show("none");bgScene("title");let pickH=lsGet("lastHero")|
   $("#hsGo").onclick=()=>{SFX.click();lsSet("lastHero",pickH);lsSet("lastDiff",d);closeOv();newRun(pickH,d)};$("#hsBack").onclick=()=>{closeOv();titleScreen()}};
  draw()}
 /* 主页「开始」→ 先选主角（第一次玩直接进教程） */
-{const _n=newRun;newRun=function(h,d){if(h===undefined&&lsGet("tutDone"))return heroSelect();return _n(h,d)}}
+{const _n=newRun;newRun=function(h,d){if(h===undefined&&(typeof tutSeen==="function"?tutSeen():lsGet("tutDone")))return heroSelect();return _n(h,d)}}
 
 /* ---------- 图鉴：没解锁的显示成剪影 ---------- */
 {const _c=codex;codex=function(){_c();const draw0=()=>$$(".cdxC").forEach(e=>{const nm=e.querySelector("b").textContent;const k=Object.keys(PARTNERS).find(x=>PARTNERS[x].n===nm);if(k&&!isUnlocked(k)){e.classList.add("lock");e.querySelector("b").textContent="？？？";e.querySelector("p").textContent=unlockText(k)}});

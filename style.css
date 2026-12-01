@@ -909,3 +909,4 @@ body.lite .bstMk{animation:none}
 .box.letter{max-height:680px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .letter p .lt2{font-size:19px;line-height:1.5;display:block}
 .lbNote{display:block;margin-top:4px;font-size:12px;line-height:1.4;opacity:.65}
+.coSkip{position:absolute;right:8px;bottom:-30px;border:0;border-radius:8px;padding:3px 10px;font:inherit;font-size:14px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}

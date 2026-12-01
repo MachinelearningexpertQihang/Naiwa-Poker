@@ -31,19 +31,21 @@ const TUT=[
  {el:"#lvBox,.sdLv",t:"最后一件事：这一级是<b>打 2</b>，所以 2 比 A 还大。<br><b style='color:#ff8a8a'>红桃 2</b> 是「逢人配」，能当任何一张牌用。<br>好了，去把它打倒吧！",last:1}];
 const TU={on:false,i:0};
 function tutStart(){TU.on=true;TU.i=0;tutShow()}
-function tutEnd(){TU.on=false;const c=$("#coach");if(c)c.remove();lsSet("tutDone",1)}
+function tutSeen(){if(window.__tutForce)return false;return !!(lsGet("tutDone")||M.tutDone||M.best>0||M.wins>0||(M.ach||[]).length)}
+function tutEnd(){TU.on=false;window.__tutForce=0;const c=$("#coach");if(c)c.remove();lsSet("tutDone",1);M.tutDone=1;saveMeta()}
 function stageRect(el){return toStage(el.getBoundingClientRect())}
 function tutShow(){const S=TUT[TU.i];let c=$("#coach");if(!c){c=document.createElement("div");c.id="coach";$("#stage").appendChild(c)}
  const el=S.el.split(",").map(s=>$(s)).find(e=>e&&e.offsetParent);const R=el?stageRect(el):{x:640,y:360,w:0,h:0};const pad=8;
  c.className=S.wait?"act":"";
  const bx=Math.min(1280-430,Math.max(20,R.x+R.w/2-210));const below=R.y+R.h+200<700;const by=below?R.y+R.h+pad+14:Math.max(14,R.y-pad-14-170);
  c.innerHTML=`<div class="coHole" style="left:${R.x-pad}px;top:${R.y-pad}px;width:${R.w+pad*2}px;height:${R.h+pad*2}px"></div>
- <div class="coBub ${below?"dn":"up"}" style="left:${bx}px;top:${by}px"><img src="${IMG("m6")}"><div><p>${S.t}</p>${S.wait?`<small>${S.wait==="pair"?"选好了会自动进入下一步":"　"}</small>`:`<button class="btn sm gold coGo">${S.last?"开打！":"知道了"}</button>`}</div><span class="coN">${TU.i+1}/${TUT.length}</span></div>`;
+ <div class="coBub ${below?"dn":"up"}" style="left:${bx}px;top:${by}px"><img src="${IMG("m6")}"><div><p>${S.t}</p>${S.wait?`<small>${S.wait==="pair"?"选好了会自动进入下一步":"　"}</small>`:`<button class="btn sm gold coGo">${S.last?"开打！":"知道了"}</button>`}</div><span class="coN">${TU.i+1}/${TUT.length}</span><button class="coSkip">跳过教程</button></div>`;
+ {const k=c.querySelector(".coSkip");if(k)k.onclick=e=>{e.stopPropagation();SFX.click();tutEnd();toast("教程跳过了，直接开打吧！")}}
  const b=c.querySelector(".coGo");if(b)b.onclick=e=>{e.stopPropagation();SFX.click();tutNext()}}
 function tutNext(){TU.i++;if(TU.i>=TUT.length)return tutEnd();tutShow()}
 
 /* 第一次开局：剧情 → 教程关 */
-{const _nr=newRun;newRun=async function(h,d){if(!lsGet("tutDone")){show("none");bgScene("lv",0);await storyPlay(INTRO);_nr("naiwa",0);G.tut=1}else _nr(h,d)}}
+{const _nr=newRun;newRun=async function(h,d){if(!tutSeen()){show("none");bgScene("lv",0);await storyPlay(INTRO);_nr("naiwa",0);G.tut=1}else _nr(h,d)}}
 {const _sb=startBlind;startBlind=function(){_sb();if(G.tut===1&&G.lvIdx===0&&G.blind===0){G.tut=2;
   // 教学用的牌局：对手出一对 6，手里保证有一对 9
   const u=[{id:"tu1",s:0,r:6,ed:null,seal:null},{id:"tu2",s:2,r:6,ed:null,seal:null}];G.upper={cards:u,j:judge(u,lvNow())};
@@ -52,5 +54,5 @@ function tutNext(){TU.i++;if(TU.i>=TUT.length)return tutEnd();tutShow()}
   render();setTimeout(tutStart,900)}}}
 {const _rp=renderPreview;renderPreview=function(){_rp();if(TU.on&&TUT[TU.i].wait==="pair"){const cs=selCards();const j=cs.length?judgeX(cs,lvNow()):null;if(j&&j.type==="pair"&&beats(j,G.upper&&G.upper.j)&&!TU.adv){TU.adv=1;setTimeout(()=>{TU.adv=0;tutNext()},300)}}}}
 {const _ps=playSel;playSel=async function(){const w=TU.on&&TUT[TU.i].wait==="play";if(TU.on&&TUT[TU.i].wait==="pair")return;if(w){const c=$("#coach");if(c)c.style.display="none"}await _ps();if(w&&TU.on){const c=$("#coach");if(c)c.style.display="";if($("#ov.on"))return tutEnd();tutNext()}}}
-{const _ts=titleScreen;titleScreen=function(){_ts();if(lsGet("tutDone")){const b=document.createElement("button");b.className="btn dark sm tTut";b.textContent="重看新手教程";b.onclick=()=>{lsSet("tutDone",0);au();SFX.click();newRun()};$("#title").appendChild(b)}}}
+{const _ts=titleScreen;titleScreen=function(){_ts();if(tutSeen()){const b=document.createElement("button");b.className="btn dark sm tTut";b.textContent="重看新手教程";b.onclick=()=>{lsSet("tutDone",0);window.__tutForce=1;au();SFX.click();newRun()};$("#title").appendChild(b)}}}
 addEventListener("load",()=>{$("#bPlay").onclick=()=>playSel()});

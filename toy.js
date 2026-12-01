@@ -46,12 +46,12 @@ async function rankScreen(){let b=1,per="week";try{LB.resend()}catch(e){}SFX.cli
 const CLOUD={st:"off",last:"",
  has(){return !!(window.toy&&toy.getCloudStorage&&toy.setCloudStorage)},
  prog(m){return m?((m.ach||[]).length)+(m.best||0)*10+(m.wins||0)*100+(m.maxDiff||0)*50+(m.endBest||0)*5+(m.bomb5?5:0):0},
- merge(a,b){const m=Object.assign({},a);["best","wins","maxDiff","endBest","bomb5"].forEach(k=>{m[k]=Math.max(+a[k]||0,+b[k]||0)});m.lbBest=Object.assign({},b.lbBest||{});for(const k in (a.lbBest||{}))m.lbBest[k]=Math.max(a.lbBest[k],m.lbBest[k]||0);["ach","metFoe","beatBoss","gotC","winHero"].forEach(k=>{m[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])]});m.cnt=Object.assign({},b.cnt||{});for(const k in (a.cnt||{}))m.cnt[k]=Math.max(a.cnt[k],m.cnt[k]||0);return m},
+ merge(a,b){const m=Object.assign({},a);["best","wins","maxDiff","endBest","bomb5","tutDone"].forEach(k=>{m[k]=Math.max(+a[k]||0,+b[k]||0)});m.lbBest=Object.assign({},b.lbBest||{});for(const k in (a.lbBest||{}))m.lbBest[k]=Math.max(a.lbBest[k],m.lbBest[k]||0);["ach","metFoe","beatBoss","gotC","winHero"].forEach(k=>{m[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])]});m.cnt=Object.assign({},b.cnt||{});for(const k in (a.cnt||{}))m.cnt[k]=Math.max(a.cnt[k],m.cnt[k]||0);return m},
  async init(){if(this.st!=="off")return;this.st="wait";if(!await TOY.wait()||!this.has()){this.st="none";return}
   try{const r=await TOY.timeout(toy.getCloudStorage(["np_meta"]),8000);const cm=r&&r.np_meta?JSON.parse(r.np_meta):null;
    if(cm&&this.prog(cm)>0){const nm=this.merge(M,cm);const changed=JSON.stringify(nm)!==JSON.stringify(M);Object.assign(M,nm);saveMeta();if(changed&&$("#title.on"))toast("已从云端找回你的进度")}}catch(e){}
   this.st="on";this.up();setTimeout(()=>{try{LB.resend()}catch(e){}},3000)},
- up(){if(this.st!=="on")return;const s=JSON.stringify({best:M.best,wins:M.wins,maxDiff:M.maxDiff,endBest:M.endBest,bomb5:M.bomb5,lbBest:M.lbBest,ach:M.ach,metFoe:M.metFoe,beatBoss:M.beatBoss,gotC:M.gotC,winHero:M.winHero,cnt:M.cnt}).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ up(){if(this.st!=="on")return;const s=JSON.stringify({tutDone:M.tutDone||0,best:M.best,wins:M.wins,maxDiff:M.maxDiff,endBest:M.endBest,bomb5:M.bomb5,lbBest:M.lbBest,ach:M.ach,metFoe:M.metFoe,beatBoss:M.beatBoss,gotC:M.gotC,winHero:M.winHero,cnt:M.cnt}).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   if(s===this.last)return;this.last=s;TOY.timeout(toy.setCloudStorage({np_meta:s}),10000).catch(()=>{this.last=""})}};
 {const _s=saveMeta;saveMeta=function(){_s();clearTimeout(CLOUD._t);CLOUD._t=setTimeout(()=>CLOUD.up(),3000)}}
 
