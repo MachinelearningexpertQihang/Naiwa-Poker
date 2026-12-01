@@ -9,12 +9,12 @@ const TOY={ok:false,
 
 /* ---------- 排行榜 ----------
    1：走得最远（无尽模式接着算）　2：最痛一手（一局里单手最高伤害） */
-const LB={cache:{},CAP:99999999,
+const LB={cache:{},CAP:16777215,
  BOARDS:{1:{n:"走得最远",u:"关",d:"一局里一共打过几关（3 关一站；无尽模式接着往上算）"},2:{n:"最痛一手",u:"点",d:"一局里打出的单手最高伤害"}},
  ok(){return !!(window.toy&&toy.getRankList&&toy.submitScore)},
  far(){if(!G)return 0;return ((G.endless?G.loop*13:0)+G.lvIdx)*3+G.blind+(G.won?1:0)},
  submit(b,score){score=Math.min(this.CAP,Math.floor(+score||0));if(score<=0)return false;M.lbBest=M.lbBest||{};let rec=false;if(score>(M.lbBest[b]||0)){rec=true;M.lbBest[b]=score;saveMeta()}if(this.ok())this.send(b,score);return rec},
- send(b,score){M.lbPend=M.lbPend||{};if(score>(M.lbPend[b]||0))M.lbPend[b]=score;saveMeta();
+ send(b,score){score=Math.min(this.CAP,Math.floor(+score||0));M.lbPend=M.lbPend||{};if(score>(M.lbPend[b]||0))M.lbPend[b]=score;saveMeta();
   TOY.timeout(toy.submitScore({board:b,score}),10000).then(()=>{if(M.lbPend&&M.lbPend[b]<=score)delete M.lbPend[b];saveMeta();for(const k in this.cache)if(k.indexOf(b+"|")===0)delete this.cache[k]}).catch(()=>{})},
  resend(){if(!this.ok())return;M.lbPend=M.lbPend||{};for(const b in M.lbPend)this.send(+b,M.lbPend[b]);for(const b in (M.lbBest||{}))if(!(M.lbSync||{})[b]){M.lbSync=M.lbSync||{};M.lbSync[b]=1;this.send(+b,M.lbBest[b])}},
  onRunEnd(){try{const r=[];const f=this.far();if(this.submit(1,f))r.push(`走得最远 ${f} 关`);const h=(G.stats&&G.stats.best)||0;if(this.submit(2,h))r.push(`最痛一手 ${h.toLocaleString()}`);

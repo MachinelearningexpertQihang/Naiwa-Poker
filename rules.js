@@ -90,13 +90,16 @@ function fitSeq(plain,want,k,wild){const need={};want.forEach(w=>need[w===1?14:w
  const miss=Object.values(left).reduce((a,b)=>a+b,0);return miss===wild}
 function pickBest(list){if(!list.length)return null;list.sort((a,b)=>HAND_ORDER.indexOf(b.type)-HAND_ORDER.indexOf(a.type)||b.key-a.key);return list[0]}
 
-/* 压牌：b 能不能压住 a（掼蛋规则） */
+/* 压牌：b 能不能压住 a。牌型大的压牌型小的；同牌型比点数；炸弹压一切非炸弹 */
 function beats(b,a){if(!a)return true;if(!b)return false;
  const bi=HAND_ORDER.indexOf(b.type),ai=HAND_ORDER.indexOf(a.type);
  const bomb=t=>/^bomb|sflush|rocket/.test(t);
  if(bomb(b.type)&&!bomb(a.type))return true;
+ if(bomb(a.type)&&!bomb(b.type))return false;
  if(bomb(b.type)&&bomb(a.type))return bi>ai||(bi===ai&&b.key>a.key);
- return b.type===a.type&&(INVERT?b.key<a.key:b.key>a.key)}
+ // 2.4：牌型大的直接压牌型小的（对子压单张），同牌型再比点数
+ if(b.type!==a.type)return bi>ai;
+ return INVERT?b.key<a.key:b.key>a.key}
 
 /* 一张牌值几个筹码 */
 function cardChips(c,lv){if(isJoker(c))return c.r===17?30:20;if(c.r===lv)return 15;if(c.r>=11&&c.r<=13)return 10;if(c.r===14)return 11;return c.r}

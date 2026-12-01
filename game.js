@@ -1,6 +1,6 @@
 /* ===================== 奶蛙牌 · 主程序 ===================== */
 "use strict";
-const VER="2.3";
+const VER="2.4";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG=k=>"img/"+k+".webp";
 let SPEED=1;
@@ -96,8 +96,8 @@ function startBlind(){G.target=targetOf(G.lvIdx,G.blind);G.score=0;const hd=hdOf
 function drawTo(){let k=0;const got=[];while(G.hand.length<G.handSize&&G.draw.length){const c=G.draw.pop();G.hand.push(c);got.push(c);G.newIds.add(c.id);SFX.deal(k++)}const B=G.boss&&BOSSES[G.boss];if(B&&B.draw&&got.length)B.draw(G,got);sortHand()}
 
 /* 上家的牌：小关小一点，首领关大一点 */
-function genUpper(){const lv=lvNow();const tier=G.blind;const BB=G.boss&&BOSSES[G.boss];const lo=[3,6,9][tier],hi=[9,12,14][tier];const R=()=>lo+ri(hi-lo+1);const mk=(r,s)=>({id:"u"+ri(1e9),s:s==null?ri(4):s,r});
- let types=tier===0?["single","pair","pair","triple"]:tier===1?["pair","triple","straight","fullhouse","flush"]:["triple","fullhouse","straight","flush","tube","bomb4"];if(G.foe&&G.foe.like)types=types.concat(G.foe.like,G.foe.like);if(BB&&BB.bombs)types=BB.bombs;if(BB&&BB.snowT)types=[BB.snowT[Math.min(G.snow||0,BB.snowT.length-1)]];
+function genUpper(){const lv=lvNow();const tier=G.blind;const BB=G.boss&&BOSSES[G.boss];const lo=[4,7,9][tier],hi=[10,13,14][tier];const R=()=>lo+ri(hi-lo+1);const mk=(r,s)=>({id:"u"+ri(1e9),s:s==null?ri(4):s,r});
+ const late=G.lvIdx>=4;let types=tier===0?(late?["pair","triple","triple","straight"]:["single","pair","pair","triple"]):tier===1?(late?["triple","straight","fullhouse","flush","tube"]:["pair","triple","straight","fullhouse","flush"]):(late?["fullhouse","flush","tube","plate","bomb4"]:["triple","fullhouse","straight","flush","tube","bomb4"]);if(G.foe&&G.foe.like)types=types.concat(G.foe.like,G.foe.like);if(BB&&BB.bombs)types=BB.bombs;if(BB&&BB.snowT)types=[BB.snowT[Math.min(G.snow||0,BB.snowT.length-1)]];
  for(let k=0;k<20;k++){const t=pick(types);let cs=[];const r=R();
   if(t==="single")cs=[mk(r)];else if(t==="pair")cs=[mk(r,0),mk(r,2)];else if(t==="triple")cs=[mk(r,0),mk(r,2),mk(r,3)];
   else if(t==="fullhouse"){let p=R();if(p===r)p=r>3?r-1:r+1;cs=[mk(r,0),mk(r,2),mk(r,3),mk(p,0),mk(p,3)]}
@@ -166,7 +166,7 @@ async function playSel(){const cs=selCards();const lv=lvNow();if(!cs.length||G.b
   el&&el.classList.remove("hit");void(el&&el.offsetWidth);el&&el.classList.add("hit");
   const cc=cardChips(c,lv)+(c.en==="ice"?(G.partners.includes("nx")?30:15)*(c.age||0):0);x.chips+=cc;popOn(el,"+"+cc,"chip");SFX.chip(k);setCM(x);await sleep(190);
   if(c.ed==="foil"){x.chips+=30;popOn(el,"+30","chip");SFX.chip(k+2);setCM(x);await sleep(190)}
-  if(c.ed==="poly"){x.mult=r1(x.mult*1.5);popOn(el,"×1.5","xm");SFX.xmult();setCM(x);await sleep(220)}
+  if(c.ed==="poly"){x.mult=r1(x.mult*1.2);popOn(el,"×1.2","xm");SFX.xmult();setCM(x);await sleep(220)}
   if(c.bath&&typeof bathFx==="function")await bathFx(c,el,x,rp);
   if(c.en==="glass"){x.mult=r1(x.mult*2);popOn(el,"×2","xm");SFX.xmult();setCM(x);await sleep(220)}
   if(c.en==="lucky"){if(rnd()<.2){x.mult+=20;popOn(el,"幸运 +20 倍率","mult");SFX.mult(4);setCM(x);await sleep(220)}if(rnd()<1/15){G.gold+=20;popOn(el,"幸运 +20 金币","gold");SFX.coins();renderSide2();await sleep(220)}}
@@ -174,7 +174,7 @@ async function playSel(){const cs=selCards();const lv=lvNow();if(!cs.length||G.b
   if(c.seal==="coin"&&!rp){const gv=G.partners.includes("ckg")?6:3;G.gold+=gv;popOn(el,`+${gv} 金币`,"gold");SFX.coin();await sleep(180)}
   for(const id of G.partners){const P=PARTNERS[id];if(P.card){x.self=G.pst[id]=(G.pst[id]||{});let t;try{t=P.card(x,c,G)}catch(e){}if(t){x.mult=r1(x.mult);popOn(el,t,popCls(t));partnerPulse(id);t.includes("×")?SFX.xmult():SFX.mult(2);setCM(x);await sleep(190)}}}
   }
-  c.age=0;const n=1+(c.seal==="frog"?1:0)+G.partners.filter(id=>PARTNERS[id].poolX).length;for(let q=0;q<n;q++){const got=poolAdd(famOf(c));renderPool(true);for(const f of got){x.bursts++;applyBurst(f,x);SFX.burst();bgKick(.25);popOn($("#pool"),`${FAMS[f].n}消除：${FAMS[f].burst}`,"burst");renderSide2();setCM(x);await sleep(300);
+  c.age=0;const n=1+(c.seal==="frog"?1:0)+G.partners.filter(id=>PARTNERS[id].poolX).length;for(let q=0;q<n;q++){const got=poolAdd(famOf(c));renderPool(true);for(const f of got){x.bursts++;const bt=applyBurst(f,x);SFX.burst();bgKick(.25);popOn($("#pool"),`${FAMS[f].n}消除：${bt||FAMS[f].burst.replace(/（.*）/,"")}`,"burst");renderSide2();setCM(x);await sleep(300);
    for(const id of G.partners){const P=PARTNERS[id];if(P.burst){x.self=G.pst[id]=(G.pst[id]||{});const t=P.burst(x,f,G);if(t){partnerPulse(id,t);SFX.mult(2);renderSide2();setCM(x);await sleep(220)}}}}}}
  for(const c of G.hand){if(c.en==="steel"){x.mult=r1(x.mult*1.5);const el=$(`#hand .card[data-id="${c.id}"]`);popOn(el,"钢 ×1.5","xm");SFX.xmult();setCM(x);await sleep(200)}for(const id of G.partners){const P=PARTNERS[id];if(P.held){x.self=G.pst[id]=(G.pst[id]||{});const t=P.held(x,c,G);if(t){const el=$(`#hand .card[data-id="${c.id}"]`);popOn(el,t,popCls(t));partnerPulse(id);setCM(x);await sleep(190)}}}}
  for(const id of G.partners){const P=PARTNERS[id];if(P.hand){x.self=G.pst[id]=(G.pst[id]||{});const t=P.hand(x,G);if(t){partnerPulse(id,t);t.includes("×")?SFX.xmult():SFX.mult(3);setCM(x);await sleep(260)}}}
@@ -182,7 +182,7 @@ async function playSel(){const cs=selCards();const lv=lvNow();if(!cs.length||G.b
  if(B&&B.hand){const t=B.hand(x,G);if(t){toast(t);SFX.bad();setCM(x);await sleep(280)}}
  if(x.beat){const bx=x.beatX||1.25;x.mult=r1(x.mult*bx);SFX.beat();bigPop(`压住了！×${bx}`,"beat");bgKick(.4);foeSay(0);setCM(x);await sleep(460)}
  else if(x.noMiss){bigPop("盾斗士顶住了","beat");setCM(x);await sleep(360)}
- else{const mx=B&&B.missX||G.eMiss||((G.diff||0)>=8?.4:.5);x.mult=Math.max(1,r1(x.mult*mx));SFX.bad();bigPop(`没压住 ×${mx}`,"miss");foeSay(1);setCM(x);await sleep(460)}
+ else{let mx=B&&B.missX||G.eMiss||((G.diff||0)>=8?.4:.5);if(x.missSoft&&x.missSoft>mx){mx=x.missSoft;bigPop(`盾斗士举盾 ×${mx}`,"beat")}else bigPop(`没压住 ×${mx}`,"miss");x.mult=Math.max(1,r1(x.mult*mx));SFX.bad();foeSay(1);setCM(x);await sleep(460)}
  x.total=Math.floor(x.chips*x.mult);
  if(B&&B.after){const t=B.after(x,G);if(t)toast(t)}
  if(G.armor>0&&x.total>0){if(x.isBomb){toast("炸弹无视岩甲！")}else{const hit=x.beat?x.total*2:x.total;const ab=Math.min(G.armor,hit);G.armor-=ab;x.total=Math.max(0,Math.round(x.total-(x.beat?ab/2:ab)));toast(G.armor>0?`岩甲挡住了伤害（护甲还剩 ${G.armor.toLocaleString()}）`:"岩甲碎了！");renderUpper()}}
@@ -213,7 +213,12 @@ async function finalPhase(){await foeKO();SFX.bad();await sleep(300);
 const r1=v=>Math.round(v*10)/10;
 const popCls=t=>t.includes("×")?"xm":t.includes("倍率")?"mult":t.includes("金币")?"gold":"chip";
 function renderSide2(){const h=$(".sdCnt.h b"),d=$(".sdCnt.d b");if(h)h.textContent=G.handsLeft;if(d)d.textContent=G.discLeft}
-function applyBurst(f,x){if(f===0||f===4)x.mult+=4;else if(f===3)x.chips+=30;else if(f===1)G.discLeft++;else if(f===2)G.handsLeft++}
+/* 2.4 奶蛙池消除给的出牌 / 弃牌 / 金币，每关有上限（不然配偷吃奶鸡、乌鸡太逆天） */
+const BCAP={h:2,d:3,g:6};
+function bcOf(){const key=[G.loop||0,G.lvIdx,G.blind,G.boss||""].join("_");if(!G.bc||G.bc.key!==key)G.bc={key,h:0,d:0,g:0};return G.bc}
+function bcap(k){const b=bcOf();if(b[k]>=BCAP[k])return false;b[k]++;return true}
+function bgold(n){const b=bcOf();const g=Math.max(0,Math.min(n,BCAP.g-b.g));b.g+=g;G.gold+=g;return g}
+function applyBurst(f,x){if(f===0||f===4)x.mult+=4;else if(f===3)x.chips+=30;else if(f===1){if(bcap("d"))G.discLeft++;else{x.chips+=20;return"弃牌到顶了，筹码 +20"}}else if(f===2){if(bcap("h"))G.handsLeft++;else{x.chips+=20;return"出牌到顶了，筹码 +20"}}return""}
 function poolAdd(f){const P=G.pool;let at=P.length;for(let i=P.length-1;i>=0;i--)if(P[i]===f){at=i+1;break}P.splice(at,0,f);const out=[];
  for(let g=0;g<6;g++){let hit=-1,fam=-1;for(let i=0;i+3<=P.length;i++){const w=P.slice(i,i+3);const real=w.filter(v=>v!==4);if(!real.length||real.every(v=>v===real[0])){hit=i;fam=real.length?real[0]:4;break}}if(hit<0)break;P.splice(hit,3);out.push(fam)}
  while(P.length>7)P.shift();return out}
@@ -240,8 +245,8 @@ function shake(){if(typeof SET!=="undefined"&&!SET.shake)return;const s=$("#stag
 
 /* ---------- 过关 / 输了 ---------- */
 async function blindWin(){const x0={};await foeKO();SFX.win();bgKick(1);const B=BLINDS[G.blind];const left=G.handsLeft;const gl=G.hand.filter(c=>c.ed==="gold").length*3;let extra=0;for(const id of G.partners){const P=PARTNERS[id];if(P.end){x0.self=G.pst[id]=(G.pst[id]||{});extra+=P.end(G,x0)||0}}
- const interest=Math.min(G.partners.includes("egq")?6:(G.diff||0)>=5?2:3,Math.floor(G.gold/(G.partners.includes("egy")?4:5)));const tot=B.gold+left+gl+extra+interest;
- ov(`<div class="box"><h2>${B.n} · 过了</h2><div class="wRows"><p><span>过关</span><b>+${B.gold}</b></p>${left?`<p><span>剩下 ${left} 次出牌</span><b>+${left}</b></p>`:""}${gl?`<p><span>手里的金卡</span><b>+${gl}</b></p>`:""}${extra?`<p><span>伙伴</span><b>+${extra}</b></p>`:""}${interest?`<p><span>利息（每 5 金币 +1，最多 3）</span><b>+${interest}</b></p>`:""}</div><div class="wTot">金币 +${tot}</div><button class="btn gold" id="wGo">去商店</button></div>`);
+ const icap=G.partners.includes("egq")?6:((G.diff||0)>=5||G.lvIdx>=6)?2:3;const interest=Math.min(icap,Math.floor(G.gold/(G.partners.includes("egy")?4:5)));const tot=B.gold+left+gl+extra+interest;
+ ov(`<div class="box"><h2>${B.n} · 过了</h2><div class="wRows"><p><span>过关</span><b>+${B.gold}</b></p>${left?`<p><span>剩下 ${left} 次出牌</span><b>+${left}</b></p>`:""}${gl?`<p><span>手里的金卡</span><b>+${gl}</b></p>`:""}${extra?`<p><span>伙伴</span><b>+${extra}</b></p>`:""}${interest?`<p><span>利息（每 5 金币 +1，最多 ${icap}）</span><b>+${interest}</b></p>`:""}</div><div class="wTot">金币 +${tot}</div><button class="btn gold" id="wGo">去商店</button></div>`);
  $("#wGo").onclick=()=>{closeOv();G.gold+=tot;SFX.coins();G.blind++;if(G.blind>2){G.blind=0;G.lvIdx++;if(G.lvIdx>=LV_LIST.length){if(G.endless)return endlessNext();G.lvIdx=LV_LIST.length-1;G.won=1;return runWin()}}G.reroll=5;G.target=targetOf(G.lvIdx,G.blind);G.boss=G.blind===2?bossOf(G.lvIdx):null;shopOpen()}}
 function statsHTML(){const S=G.stats;const top=Object.entries(S.types).sort((a,b)=>b[1]-a[1])[0];
  return`<div class="stG"><div><small>走到</small><b>第 ${G.lvIdx+1} 站</b><em>${locOf(G.lvIdx).n}</em></div><div><small>总伤害</small><b>${(S.dmg||0).toLocaleString()}</b>${dmgNote()}</div><div><small>最大一手</small><b>${S.best.toLocaleString()}</b></div><div><small>一共出了</small><b>${S.hands} 手</b><em>压住 ${S.beats} 次</em></div><div><small>最常出</small><b>${top?HANDS[top[0]].n:"—"}</b></div></div>
@@ -279,7 +284,7 @@ async function shopBuy(i){const it=G.shop.items[i];if(it.sold)return;const price
 
 /* ---------- 卡包：一张张翻开，跟奶蛙之塔拆卡包一样 ---------- */
 function rollCard(guarantee){const s=rnd()<.06?4:ri(4);const c=s===4?{s:4,r:rnd()<.5?16:17}:{s,r:2+ri(13)};c.id=1e5+ri(1e9);c.ed=null;c.seal=null;
- if(guarantee||rnd()<.45){const q=rnd();c.ed=q<.5?"foil":q<.78?"gold":"poly"}if(rnd()<.18)c.seal="frog";return c}
+ if(guarantee||rnd()<.38){const q=rnd();c.ed=q<.55?"foil":q<.87?"gold":"poly"}if(rnd()<.18)c.seal="frog";return c}
 function openPack(it){return new Promise(res=>{const cs=[...Array(it.n)].map(()=>rollCard(it.id==="gold"||G.partners.includes("xg")));let opened=0;
  ov(`<div class="box packBox"><h2>${it.id==="gold"?"金边卡包":"卡包"}</h2><p class="pkHint">点牌翻开</p><div class="pkRow">${cs.map((c,i)=>`<div class="flip" data-i="${i}" style="--i:${i}"><div class="fIn"><div class="fBack"><b>蛙</b></div><div class="fFront">${cardHTML(c)}</div></div></div>`).join("")}</div><button class="btn dark" id="pkSkip">都不要</button></div>`);
  $$(".flip").forEach(e=>{e.onclick=()=>{const i=+e.dataset.i,c=cs[i];if(!e.classList.contains("open")){e.classList.add("open");SFX.flip();opened++;if(c.ed){setTimeout(()=>{e.classList.add("shine");SFX.shine();bgKick(.3)},380)}

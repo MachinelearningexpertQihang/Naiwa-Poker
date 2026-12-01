@@ -3,8 +3,8 @@
 /* 花色 → 奶蛙家族（奶蛙池用） */
 const FAMS=[
  {k:"frog",n:"奶蛙",img:"i5",c:"#7bd06b",burst:"倍率 +4"},   // ♠
- {k:"cat",n:"奶猫",img:"ct",c:"#ff8fb1",burst:"弃牌 +1"},    // ♥
- {k:"chick",n:"奶鸡",img:"ck",c:"#ffd23f",burst:"出牌 +1"},  // ♣
+ {k:"cat",n:"奶猫",img:"ct",c:"#ff8fb1",burst:"弃牌 +1（每关最多 3）"},    // ♥
+ {k:"chick",n:"奶鸡",img:"ck",c:"#ffd23f",burst:"出牌 +1（每关最多 2）"},  // ♣
  {k:"horse",n:"奶马",img:"hr",c:"#f0a54a",burst:"筹码 +30"}, // ♦
  {k:"any",n:"王",img:"mg",c:"#c89bff",burst:"跟谁都能凑"}];   // 王
 const JOKER_IMG={16:"mg",17:"bx"};
@@ -13,7 +13,7 @@ const JOKER_IMG={16:"mg",17:"bx"};
 const EDS={
  foil:{n:"闪卡",d:"计分时 筹码 +30"},
  gold:{n:"金卡",d:"留在手里过关，+3 金币"},
- poly:{n:"彩卡",d:"计分时 倍率 ×1.5"}};
+ poly:{n:"彩卡",d:"计分时 倍率 ×1.2"}};
 const SEALS={frog:{n:"奶蛙印",d:"打出时，往奶蛙池多放一只奶蛙"}};
 
 /* 伙伴（相当于小丑牌的小丑）
@@ -61,13 +61,13 @@ Object.assign(PARTNERS,{
  m4:{t:"逢人配",n:"换牌的旅人",img:"m4",r:"C",p:4,d:"打出的牌里每有 1 张逢人配，筹码 +40",hand:x=>{const n=x.cards.filter(c=>isWild(c,x.lv)).length;if(n){x.chips+=40*n;return`+${40*n} 筹码`}}},
  /* 压牌流：一直压着对手打 */
  v_champ:{t:"压牌",n:"不灭的斗士",img:"v_champ",r:"R",p:7,d:"连续压住：每连 1 次 倍率 +6",hand:x=>{if(x.streak){const v=6*x.streak;x.mult+=v;return`连压 ${x.streak}：+${v} 倍率`}}},
- v_shielder:{t:"压牌",n:"盾斗士",img:"v_shielder",r:"C",p:5,d:"没压住时不打七五折",hand:x=>{if(!x.beat){x.noMiss=1;return"顶住了"}}},
+ v_shielder:{t:"压牌",n:"盾斗士",img:"v_shielder",r:"C",p:5,d:"没压住时，伤害只打七五折（本来是五折）",hand:x=>{if(!x.beat){x.missSoft=.75;return"举盾"}}},
  v_archer:{t:"压牌",n:"弓斗士",img:"v_archer",r:"R",p:7,d:"压住时的 ×1.25 变成 ×1.75",hand:x=>{if(x.beat){x.beatX=Math.max(x.beatX||1.25,1.75);return"压住 ×1.75"}}},
  ckr:{t:"压牌",n:"斗鸡",img:"ckr",r:"C",p:5,d:"用炸弹压住对手：倍率 +15",hand:x=>{if(x.beat&&x.isBomb){x.mult+=15;return"+15 倍率"}}},
  v_mcolo:{t:"压牌",n:"老斗兽场",img:"v_mcolo",r:"C",p:4,d:"这一关压住 3 次以上，过关 +5 金币",end:G=>(G.beatsThis||0)>=3?5:0},
  /* 奶蛙池流 */
- ck:{t:"奶蛙池",n:"奶鸡妈妈",img:"ck",r:"C",p:5,d:"奶鸡（♣）消除时，再 +1 出牌",burst:(x,f,G)=>{if(f===2){G.handsLeft++;return"+1 出牌"}}},
- ctcc:{t:"奶蛙池",n:"招财猫",img:"ctcc",r:"C",p:5,d:"奶猫（♥）消除时 +3 金币",burst:(x,f,G)=>{if(f===1){G.gold+=3;return"+3 金币"}}},
+ ck:{t:"奶蛙池",n:"奶鸡妈妈",img:"ck",r:"C",p:5,d:"奶鸡（♣）消除时，再 +1 出牌（和奶蛙池给的出牌一起算，每关最多 2）",burst:(x,f,G)=>{if(f===2&&bcap("h")){G.handsLeft++;return"+1 出牌"}}},
+ ctcc:{t:"奶蛙池",n:"招财猫",img:"ctcc",r:"C",p:5,d:"奶猫（♥）消除时 +2 金币（消除给的金币每关最多 6）",burst:(x,f,G)=>{if(f===1){const g=bgold(2);if(g)return`+${g} 金币`}}},
  n3:{t:"奶蛙池",n:"青蛙合唱团",img:"n3",r:"R",p:7,d:"奶蛙（♠）消除时 倍率 ×2",burst:(x,f)=>{if(f===0){x.mult*=2;return"×2 倍率"}}},
  hrd:{t:"奶蛙池",n:"独角马",img:"hrd",r:"C",p:5,d:"奶马（♦）消除时 筹码 +100",burst:(x,f)=>{if(f===3){x.chips+=100;return"+100 筹码"}}},
  v_seakeeper:{t:"奶蛙池",n:"海底守墓者",img:"v_seakeeper",r:"R",p:6,d:"奶蛙池里每有 1 只奶蛙，倍率 +3",hand:(x,G)=>{const n=G.pool.length;if(n){x.mult+=3*n;return`+${3*n} 倍率`}}},
@@ -100,7 +100,7 @@ Object.assign(PARTNERS,{
  v_cup:{t:"小牌",n:"迷你奶茶杯",img:"v_cup",r:"C",p:4,d:"出单张：倍率 +20",hand:x=>{if(x.type==="single"){x.mult+=20;return"+20 倍率"}}},
  n4:{t:"小牌",n:"以小博大",img:"n4",r:"R",p:6,d:"打出的牌都不大于 6：倍率 ×2.5",hand:x=>{if(x.cards.every(c=>c.s<4&&c.r<=6&&c.r!==x.lv||isWild(c,x.lv))){x.mult*=2.5;return"×2.5 倍率"}}},
  egl:{t:"小牌",n:"冰蛋",img:"egl",r:"C",p:4,d:"手里每留着 1 张牌，筹码 +8",held:x=>{x.chips+=8;return"+8"}},
- v_bdragon2:{t:"成长",n:"深渊龙蛙",img:"v_bdragon2",r:"L",p:12,d:"每打出一手，自己永久 倍率 ×1.05（现在 ×{v}）",hand:x=>{const P=x.self;P.v=r1((P.v||1)*1.05*100)/100;x.mult*=P.v;return`×${P.v} 倍率`}},
+ v_bdragon2:{t:"成长",n:"深渊龙蛙",img:"v_bdragon2",r:"L",p:12,d:"每打出一手，自己永久 倍率 +×0.02，最多 ×2.5（现在 ×{v}）",hand:x=>{const P=x.self;P.v=Math.min(2.5,Math.round(((P.v||1)+.02)*100)/100);x.mult*=P.v;return`×${P.v} 倍率`}},
  v_chairwill:{t:"成长",n:"魔椅的意志",img:"v_chairwill",r:"L",p:12,d:"每关最后一次出牌：伤害 ×3",hand:x=>{if(x.last){x.mult*=3;return"最后一手 ×3"}}},
  v_twin_white:{t:"压牌",n:"无尽恶魔·恒",img:"v_twin_white",r:"L",p:12,d:"压住对手时，这一手的筹码翻倍",hand:x=>{if(x.beat){x.chips*=2;return"筹码 ×2"}}}});
 
@@ -236,7 +236,7 @@ Object.assign(PARTNERS,{
  v_vamps:{t:"压牌",n:"星夜吸血鬼",img:"v_vamps",r:"E",p:9,d:"连续压住时，每连一次伤害再 ×1.2（叠乘）",hand:x=>{if(x.streak>1){const m=Math.round(Math.pow(1.2,x.streak-1)*100)/100;x.mult*=m;return`连压 ×${m}`}}},
  /* 奶蛙池 */
  ckar:{t:"奶蛙池",n:"极光奶鸡",img:"ckar",r:"R",p:6,d:"奶蛙池消除时，往池里放一只王（跟谁都能凑）",burst:(x,f,G)=>{if(G.pool.length<7){G.pool.push(4);renderPool(true);return"放进一只王"}}},
- ctar:{t:"奶蛙池",n:"极光奶猫",img:"ctar",r:"R",p:6,d:"奶猫（♥）消除时，倍率 +5，弃牌 +1",burst:(x,f,G)=>{if(f===1){x.mult+=5;G.discLeft++;return"+5 倍率 · 弃牌 +1"}}},
+ ctar:{t:"奶蛙池",n:"极光奶猫",img:"ctar",r:"R",p:6,d:"奶猫（♥）消除时，倍率 +5，弃牌 +1（弃牌和奶蛙池给的一起算，每关最多 3）",burst:(x,f,G)=>{if(f===1){x.mult+=5;if(bcap("d")){G.discLeft++;return"+5 倍率 · 弃牌 +1"}return"+5 倍率"}}},
  hrar:{t:"奶蛙池",n:"极光奶马",img:"hrar",r:"R",p:7,d:"奶马（♦）消除时 筹码 ×2",burst:(x,f)=>{if(f===3){x.chips*=2;return"筹码 ×2"}}},
  c2:{t:"奶蛙池",n:"薄荷奶蛙",img:"c2",r:"C",p:4,d:"奶蛙池里有 5 只以上时，倍率 +10",hand:(x,G)=>{if(G.pool.length>=5){x.mult+=10;return"+10 倍率"}}},
  /* 花色 */
@@ -272,5 +272,5 @@ Object.assign(PARTNERS,{
  fhsk:{t:"弃牌",n:"做鬼脸的奶蛙",img:"fhsk",r:"C",p:4,d:"每弃一次牌，下一手 倍率 +3（出完清零，现在 +{v}）",disc:(cs,G,P)=>{P.v=(P.v||0)+3;return`+3`},hand:x=>{const v=x.self.v||0;x.self.v=0;if(v){x.mult+=v;return`+${v} 倍率`}}},
  fbsk:{t:"弃牌",n:"吃手手",img:"fbsk",r:"C",p:4,d:"弃掉的牌里每有一对，+2 金币",disc:(cs,G)=>{const n={};cs.forEach(c=>n[c.r]=(n[c.r]||0)+1);const k=Object.values(n).reduce((a,b)=>a+Math.floor(b/2),0);if(k){G.gold+=2*k;return`+${2*k} 金币`}}},
  ppt:{t:"弃牌",n:"奶油冰淇淋",img:"ppt",r:"C",p:4,d:"每关开始时 弃牌 +1",start:G=>{G.discLeft++}},
- v_proto:{t:"成长",n:"残破的初号机",img:"v_proto",r:"L",p:12,d:"每关第一手打出的牌，全部复制一份放进牌组",hand:(x,G)=>{if(x.first){x.cards.forEach(c=>G.deck.push({...c,id:1e6+Math.floor(rnd()*1e9)}));return`复制了 ${x.cards.length} 张`}}},
+ v_proto:{t:"成长",n:"残破的初号机",img:"v_proto",r:"L",p:12,d:"每关第一手打出的牌里，随机复制 1 张放进牌组（牌组最多 80 张）",hand:(x,G)=>{if(x.first&&G.deck.length<80&&x.cards.length){const c=pick(x.cards);G.deck.push({...c,id:1e6+Math.floor(rnd()*1e9)});return"复制了 1 张"}}},
  v_twin_black:{t:"压牌",n:"无尽恶魔·蚀",img:"v_twin_black",r:"L",p:12,d:"没压住时，伤害反而 ×2",hand:x=>{if(!x.beat){x.noMiss=1;x.mult*=2;return"没压住 ×2"}}}});

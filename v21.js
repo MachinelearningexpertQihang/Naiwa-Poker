@@ -15,7 +15,7 @@ const PED={
  foil:{n:"闪光",p:.07,add:2,d:"每出一手 倍率 +10"},
  ink:{n:"水墨",p:.045,add:3,d:"每出一手 筹码 +60"},
  star:{n:"星空",p:.03,add:0,d:"出了{f}牌 倍率 +30"},
- neg:{n:"负色",p:.02,add:5,d:"不占伙伴位"},
+ neg:{n:"负色",p:.008,add:8,d:"不占伙伴位"},
  rb:{n:"彩虹",p:.015,add:0,d:"每出一手，这一手最后的倍率再 ×{x}"}};
 const PED_K=["foil","ink","star","neg","rb"];
 const SUIT_FAM=["♠奶蛙","♥奶猫","♣奶鸡","♦奶马"];
@@ -31,7 +31,7 @@ const rbX=G=>1.5+(G.partners.includes("r_qc")?.25:0)+(setOn(G,"彩虹")?.5:0);
 function pedTxt(k,id,fam){const f=fam!=null?fam:((G.pedF||{})[id]||0);return PED[k].d.replace("{f}",SUIT_FAM[f]).replace("{x}",G?rbX(G):1.5)}
 function pedPrice(ks,base){ks=pedArr(ks);if(!ks.length)return base;let p=ks.includes("rb")?base*2+3:base;ks.forEach(k=>{if(k!=="rb")p+=PED[k].add});if(G&&G.partners.includes("r_by"))p-=3;return Math.max(base,p)}
 // 第 7 站起品质更容易刷到：每站 +15%（彩虹只 +8%，还是难拿）
-const pedLate=k=>{const n=Math.max(0,((G&&G.lvIdx)||0)-5);return 1+n*(k==="rb"?.08:.15)};
+const pedLate=k=>{const n=Math.max(0,((G&&G.lvIdx)||0)-5);return 1+n*(k==="rb"||k==="neg"?.05:.15)};
 function pedRoll(){const m=G&&G.partners.includes("r_lg")?2:1;return PED_K.filter(k=>rnd()<PED[k].p*m*pedLate(k))}
 // 伙伴丢了：清掉品质；负色走了伙伴位也收回
 function pedClean(){if(!G)return;pedMig();for(const k in G.ped)if(!G.partners.includes(k)){delete G.ped[k];delete G.pedF[k]}
@@ -95,7 +95,7 @@ SETS_OFF["彩虹"]={d:"彩虹伙伴的 ×1.5 再 +0.5"};
 
 /* ---------- 2.2 后期首领更难 ---------- */
 // 第 7 站起首领再大加：第 7 站 +50%，一路加到最后一站 +150%（在上面逐站 7% 的基础上）
-const BOSS_LATE=[1.5,1.6,1.7,1.8,1.95,2.15,2.5];
+const BOSS_LATE=[1.7,1.85,2,2.15,2.35,2.6,3];
 {const _tg=targetOf;targetOf=function(lv,b){const t=_tg(lv,b);if(b!==2||lv<6||(G&&G.endless&&(G.loop||1)>1))return t;return Math.round(t*(1+.07*(lv-5))*(BOSS_LATE[lv-6]||2.5)/10)*10}}
 try{FU_G.rbpaint="彩";FU_ICON.rbpaint='<path d="M8 46a24 24 0 0 1 48 0" fill="none" stroke="#ff5ad2" stroke-width="5"/><path d="M14 46a18 18 0 0 1 36 0" fill="none" stroke="#ffd23f" stroke-width="5"/><path d="M20 46a12 12 0 0 1 24 0" fill="none" stroke="#5aff8a" stroke-width="5"/><path d="M26 46a6 6 0 0 1 12 0" fill="none" stroke="#3fd0ff" stroke-width="5"/>'}catch(e){}
 

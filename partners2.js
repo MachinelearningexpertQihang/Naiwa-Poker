@@ -14,7 +14,7 @@ Object.assign(PARTNERS,{
  p3_seven:{t:"成长",n:"小七",img:"i5",r:"E",p:8,d:"每关第一手：等级最低的牌型 +1 级",hand:(x,G)=>{if(!x.first)return;G.hl=G.hl||{};const ks=Object.keys(TEA);const k=ks.reduce((a,b)=>(G.hl[b]||0)<(G.hl[a]||0)?b:a,ks[0]);G.hl[k]=(G.hl[k]||0)+1;return`${k==="bomb"?"炸弹":HANDS[k].n} 升级`}},
  /* 弃牌 */
  p3_snowchick:{t:"弃牌",n:"雪地奶鸡",img:"e_ckt",r:"C",p:4,d:"弃牌后，下一手 筹码 +20 × 弃掉的张数（现在 +{v}）",disc:(cs,G,P)=>{P.v=(P.v||0)+20*cs.length;return`+${20*cs.length}`},hand:x=>{const P=x.self;if(P.v){const v=P.v;P.v=0;x.chips+=v;return`+${v} 筹码`}}},
- p3_greedy:{t:"经济",n:"偷吃奶鸡",img:"e_v_ck",r:"C",p:4,d:"过关时每剩 1 次弃牌 +1 金币",end:G=>Math.max(0,G.discLeft||0)},
+ p3_greedy:{t:"经济",n:"偷吃奶鸡",img:"e_v_ck",r:"C",p:4,d:"过关时每剩 1 次弃牌 +1 金币（最多 +3）",end:G=>Math.min(3,Math.max(0,G.discLeft||0))},
  /* 花色 */
  p3_ghostcat:{t:"花色",n:"幽灵奶猫",img:"e_ctw",r:"C",p:5,d:"打出的牌全是红色（♥♦）：倍率 +12",hand:x=>{const p=x.cards.filter(c=>c.s<4);if(p.length&&p.every(isRed)){x.mult+=12;return"+12 倍率"}}},
  p3_mudhorse:{t:"花色",n:"泥巴奶马",img:"e_hrcc",r:"C",p:5,d:"打出的牌全是黑色（♠♣）：筹码 +80",hand:x=>{const p=x.cards.filter(c=>c.s<4);if(p.length&&p.every(isBlack)){x.chips+=80;return"+80 筹码"}}},
@@ -32,7 +32,7 @@ Object.assign(PARTNERS,{
  p3_glow:{t:"压牌",n:"发光奶蛙",img:"e_hn",r:"E",p:9,d:"压住对手时 倍率 ×1.75",hand:x=>{if(x.beat){x.mult*=1.75;return"×1.75 倍率"}}},
  /* 符咒 / 奶蛙池 / 经济 */
  p3_icesnake:{t:"符咒",n:"冰蛇",img:"e_snl",r:"C",p:5,d:"符咒栏里每有 1 张符咒，倍率 +4",hand:(x,G)=>{const n=(G.cons||[]).length;if(n){x.mult+=4*n;return`+${4*n} 倍率`}}},
- p3_crow:{t:"奶蛙池",n:"乌鸡",img:"e_ckb",r:"C",p:5,d:"奶蛙池每消除一次 +2 金币",burst:(x,f,G)=>{G.gold+=2;return"+2 金币"}},
+ p3_crow:{t:"奶蛙池",n:"乌鸡",img:"e_ckb",r:"C",p:5,d:"奶蛙池每消除一次 +1 金币（消除给的金币每关最多 6）",burst:(x,f,G)=>{const g=bgold(1);if(g)return`+${g} 金币`}},
  p3_clock:{t:"经济",n:"钟楼奶鼠",img:"e_msl",r:"R",p:6,d:"身上每有 10 金币，倍率 +2（最多 +20）",hand:(x,G)=>{const v=Math.min(20,Math.floor((G.gold||0)/10)*2);if(v){x.mult+=v;return`+${v} 倍率`}}},
  /* 传说 */
  p3_cosmos:{t:"基础",n:"宇宙奶蛙",img:"e_n4",r:"L",p:12,d:"队伍里每有一个不同流派的伙伴，倍率 ×1.2",hand:(x,G)=>{const n=new Set(G.partners.map(k=>PARTNERS[k]&&PARTNERS[k].t)).size;if(n){const m=r1(Math.pow(1.2,n));x.mult*=m;return`×${m} 倍率`}}}});

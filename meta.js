@@ -7,7 +7,7 @@ function saveMeta(){lsSet("meta",M)}
 /* ---------- 开局主角：每个人偏向一个流派 ---------- */
 const HEROES={
  naiwa:{n:"奶蛙",img:"nw",d:"最普通的开局。什么流派都能走。",need:"一开始就有",ok:()=>1},
- knight:{n:"骑士奶蛙",img:"kn",d:"开局带「盾斗士」（压不住也不打折）。弃牌 +1。",need:"走到第 4 站",ok:()=>M.best>=3,
+ knight:{n:"骑士奶蛙",img:"kn",d:"开局带「盾斗士」（压不住只打七五折）。弃牌 +1。",need:"走到第 4 站",ok:()=>M.best>=3,
   apply:G=>{G.partners.push("v_shielder");G.discMax++}},
  mage:{n:"奶蛙魔法师",img:"mg",d:"牌组里有 4 张永久逢人配，开局带「没有颜色的奶蛙」。但出牌 -1。",need:"走到第 6 站",ok:()=>M.best>=5,
   apply:G=>{shuffleArr(G.deck.filter(c=>c.s<4)).slice(0,4).forEach(c=>c.wild=1);G.partners.push("fask");G.handsMax--}},
