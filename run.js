@@ -33,7 +33,7 @@ const EVENTS=[
   {t:"谢谢，不用了",d:"什么也不发生",f:()=>"你点点头，继续赶路。"}]},
  {id:"gamble",img:"ct",n:"赌一把的老奶蛙",t:"树底下蹲着一只老奶蛙，手里抛着骰子：「猜大小，敢不敢？」",o:[
   {t:"押 6 金币",d:"一半几率拿回 15，一半几率输光",ok:G=>G.gold>=6,f:G=>{G.gold-=6;if(rnd()<.5){G.gold+=15;SFX.coins();return"骰子停在六点。「……再来一把？」你已经走远了。"}SFX.bad();return"骰子停在一点。老奶蛙笑得很开心。"}},
-  {t:"押一个伙伴",d:"一半几率多拿一个稀有伙伴，一半几率随机丢掉一个伙伴",ok:G=>G.partners.length>0,f:G=>{if(rnd()<.5){const own=new Set(G.partners);const pool=Object.keys(PARTNERS).filter(k=>!own.has(k)&&isUnlocked(k)&&PARTNERS[k].r==="R");if(pool.length&&G.partners.length<(G.pmax||5)){const k=pick(pool);G.partners.push(k);return`赢了！「${PARTNERS[k].n}」跟着你走了。`}G.gold+=10;return"赢了！可是伙伴位满了，老奶蛙给了你 10 金币。"}const i=ri(G.partners.length);const k=G.partners.splice(i,1)[0];return`输了。「${PARTNERS[k].n}」被老奶蛙领走了。`}},
+  {t:"押一个伙伴",d:"一半几率多拿一个稀有伙伴（伙伴位要有空），一半几率随机丢掉一个伙伴",ok:G=>G.partners.length>0&&G.partners.length<(G.pmax||5),f:G=>{if(rnd()<.5){const own=new Set(G.partners);const pool=Object.keys(PARTNERS).filter(k=>!own.has(k)&&isUnlocked(k)&&PARTNERS[k].r==="R");if(pool.length&&G.partners.length<(G.pmax||5)){const k=pick(pool);G.partners.push(k);return`赢了！「${PARTNERS[k].n}」跟着你走了。`}G.gold+=10;return"赢了！可是伙伴位满了，老奶蛙给了你 10 金币。"}const i=ri(G.partners.length);const k=G.partners.splice(i,1)[0];return`输了。「${PARTNERS[k].n}」被老奶蛙领走了。`}},
   {t:"不赌",d:"什么也不发生",f:()=>"「胆小鬼。」它在背后嘟囔。"}]},
  {id:"errand",img:"m6",n:"帮首领跑腿",t:"一只小奶蛙拦住你：「下一站的首领让我送信，可我腿短……你帮我送吗？」",o:[
   {t:"帮它送",d:"下一站首领血量 -15%，但下一关弃牌 -1",f:G=>{G.bossHp=.85;G.nextMod={d:-1};return"首领拆开信，脸都红了。好像是封情书。"}},

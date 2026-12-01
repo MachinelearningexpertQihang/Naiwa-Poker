@@ -53,7 +53,7 @@ const MB={
  midas:{n:"点金手",need:[1,1],d:"选 1 张变成金卡，并盖上金币印",use:cs=>{cs[0].ed="gold";cs[0].seal="coin";return"变成了金卡"}},
  void:{n:"无相",need:[1,1],d:"选 1 张：变成逢人配，也变成双生牌",use:cs=>{cs[0].wild=1;cs[0].en="twin";return"它什么都能当了"}},
  throne:{n:"王座",d:"出牌永久 +1，弃牌永久 -1",any:1,use:()=>{G.handsMax++;G.discMax=Math.max(0,G.discMax-1);return"出牌 +1，弃牌 -1"}},
- pact:{n:"盟约",d:"伙伴上限永久 +1，但金币清零",any:1,use:()=>{G.pmax=(G.pmax||5)+1;G.gold=0;return"伙伴上限 +1"}},
+ pact:{n:"盟约",d:"伙伴上限永久 +1（最多 8），但金币清零",any:1,ok:()=>(G.pmax||5)<PMAX_TOP,use:()=>{G.pmax=(G.pmax||5)+1;G.gold=0;return"伙伴上限 +1"}},
  suitall:{n:"星门",need:[1,1],d:"选 1 张：牌组里和它同点数的牌，全部变成它的花色",use:cs=>{const t=cs[0];G.deck.forEach(c=>{if(c.r===t.r&&c.s<4)c.s=t.s});return`所有 ${rankName(t.r)} 都变成了${SUIT_N[t.s]}`}}};
 const consDef=k=>FU[k]||MB[k];
 const CONS_MAX=2;

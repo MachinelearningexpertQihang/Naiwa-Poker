@@ -37,7 +37,7 @@ function pedRoll(){const m=G&&G.partners.includes("r_lg")?2:1;return PED_K.filte
 function pedClean(){if(!G)return;pedMig();for(const k in G.ped)if(!G.partners.includes(k)){delete G.ped[k];delete G.pedF[k]}
  const n=G.partners.filter(id=>pedHas(id,"neg")).length;if((G._negN||0)>n){G.pmax=Math.max(5,(G.pmax||5)-((G._negN||0)-n))}G._negN=Math.min(G._negN||0,n)}
 function pedGive(id,k,fam){pedMig();const a=G.ped[id]=pedArr(G.ped[id]);if(a.includes(k))return false;a.push(k);
- if(k==="star")G.pedF[id]=fam!=null?fam:Math.floor(rnd()*4);if(k==="neg"){G.pmax=(G.pmax||5)+1;G._negN=(G._negN||0)+1}return true}
+ if(k==="star")G.pedF[id]=fam!=null?fam:Math.floor(rnd()*4);if(k==="neg"&&(G.pmax||5)<PMAX_TOP){G.pmax=(G.pmax||5)+1;G._negN=(G._negN||0)+1}return true}
 const pedName=(ks,id,fam)=>pedArr(ks).map(k=>k==="star"?"星空"+SUIT_FAM[fam!=null?fam:((G.pedF||{})[id]||0)].slice(0,1):PED[k].n).join("·");
 // 伙伴卡外观：彩虹是整张卡变彩色
 function pedDeco(el,ks,id,fam){if(!el)return;ks=pedArr(ks);PED_K.forEach(q=>el.classList.toggle("ped-"+q,ks.includes(q)));
@@ -63,10 +63,10 @@ function pedDeco(el,ks,id,fam){if(!el)return;ks=pedArr(ks);PED_K.forEach(q=>el.c
   const p=el.querySelector(".price");if(p)p.textContent=ptP(it.id)})}catch(e){console.warn(e)}return r}}
 // 负色伙伴：伙伴位满了也能买
 const itNeg=it=>it&&it.k==="partner"&&pedArr(it.ped).includes("neg");
-{const _a=shopAsk;shopAsk=function(i){const it=G.shop.items[i];let r;if(itNeg(it)){G.pmax=(G.pmax||5)+1;try{r=_a.apply(this,arguments)}finally{G.pmax--}}else r=_a.apply(this,arguments);
+{const _a=shopAsk;shopAsk=function(i){const it=G.shop.items[i];let r;if(itNeg(it)){const p0=G.pmax||5;G.pmax=Math.min(PMAX_TOP,p0+1);try{r=_a.apply(this,arguments)}finally{G.pmax=p0}}else r=_a.apply(this,arguments);
  try{const ks=it&&it.k==="partner"?pedArr(it.ped):[];const d=document.querySelector(".askBox .askD");if(ks.length&&d)d.insertAdjacentHTML("beforeend",ks.map(k=>`<br><span class="rbTxt">${PED[k].n}：${pedTxt(k,it.id,it.pedF)}</span>`).join(""))}catch(e){}return r}}
 {const _b=shopBuy;shopBuy=async function(i){const it=G.shop.items[i];const pt=it&&it.k==="partner"&&!it.sold,ks=pt?pedArr(it.ped):[],id=it&&it.id,neg=ks.includes("neg");
- if(neg)G.pmax=(G.pmax||5)+1;const r=await _b.apply(this,arguments);if(neg)G.pmax--;
+ const p0=G.pmax||5;if(neg)G.pmax=Math.min(PMAX_TOP,p0+1);const r=await _b.apply(this,arguments);if(neg)G.pmax=p0;
  try{if(pt&&it.sold&&G.partners.includes(id)){pedMig();delete G.ped[id];ks.forEach(k=>pedGive(id,k,it.pedF));if(ks.length){SFX.shine();toast(`<b>${pedName(ks,id)}${PARTNERS[id].n}</b> 加入了！`)}renderPartners()}}catch(e){console.warn(e)}return r}}
 const pedShort=(k,f)=>({foil:"闪光 倍率+10",ink:"水墨 筹码+60",star:`星空 出${SUIT_FAM[f||0].slice(0,1)}牌倍率+30`,neg:"负色 不占位",rb:`彩虹 倍率×${G?rbX(G):1.5}`})[k];
 const pedCand=k=>G.partners.filter(id=>!pedHas(id,k));

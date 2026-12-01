@@ -115,7 +115,9 @@ const SFX={
  chip:n=>{sx("tick",.5,1+n*.08);tone(700+n*55,.05,"square",.03)},
  mult:n=>{sx("knock",.6,1+n*.05);tone(240+n*30,.08,"sawtooth",.035)},
  xmult:()=>{sx("glass",.6,1.2);tone(520,.16,"triangle",.07,1040)},
- burst:()=>{sx("gem",.7,1);tone(880,.12,"triangle",.07,1760)},
+ // 2.4 消除声更响：咚 + 宝石声 + 按家族音高的三连音，连着消越来越高
+ burst:(f,n)=>{const c=AU.ctx;if(!c)return;const k=Math.min(4,Math.max(0,(n||1)-1)),base=[523,659,587,698,784][f||0]*Math.pow(1.122,k);
+  tone(150,.16,"sine",.32,60);sx("combo",.75,1+k*.06);sx("gem",.85,1+k*.08,.04);[0,1,2].forEach(i=>tone(base*[1,1.25,1.5][i],.14,"triangle",.09,null,.05+i*.065));tone(base*2,.3,"sine",.06,base*3,.25)},
  beat:()=>{sx("punchH",.5,1);sx("bell",.35,1.4,.05)},
  coin:()=>sx("coin",.6,1),coins:()=>sx("coins",.6,1),
  flip:()=>{snap(0,.3,2400);sx("flip",.5,1)},shine:()=>{sx("levelup",.45,1.3);sx("bell",.3,1.6,.08)},

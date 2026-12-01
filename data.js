@@ -1,10 +1,11 @@
+const PMAX_TOP=8; // 2.4：伙伴（含负色）最多 8 个
 /* ===================== 奶蛙牌 · 内容表 ===================== */
 
 /* 花色 → 奶蛙家族（奶蛙池用） */
 const FAMS=[
  {k:"frog",n:"奶蛙",img:"i5",c:"#7bd06b",burst:"倍率 +4"},   // ♠
- {k:"cat",n:"奶猫",img:"ct",c:"#ff8fb1",burst:"弃牌 +1（每关最多 3）"},    // ♥
- {k:"chick",n:"奶鸡",img:"ck",c:"#ffd23f",burst:"出牌 +1（每关最多 2）"},  // ♣
+ {k:"cat",n:"奶猫",img:"ct",c:"#ff8fb1",burst:"筹码 +40"},    // ♥
+ {k:"chick",n:"奶鸡",img:"ck",c:"#ffd23f",burst:"倍率 +3"},  // ♣
  {k:"horse",n:"奶马",img:"hr",c:"#f0a54a",burst:"筹码 +30"}, // ♦
  {k:"any",n:"王",img:"mg",c:"#c89bff",burst:"跟谁都能凑"}];   // 王
 const JOKER_IMG={16:"mg",17:"bx"};
@@ -66,7 +67,7 @@ Object.assign(PARTNERS,{
  ckr:{t:"压牌",n:"斗鸡",img:"ckr",r:"C",p:5,d:"用炸弹压住对手：倍率 +15",hand:x=>{if(x.beat&&x.isBomb){x.mult+=15;return"+15 倍率"}}},
  v_mcolo:{t:"压牌",n:"老斗兽场",img:"v_mcolo",r:"C",p:4,d:"这一关压住 3 次以上，过关 +5 金币",end:G=>(G.beatsThis||0)>=3?5:0},
  /* 奶蛙池流 */
- ck:{t:"奶蛙池",n:"奶鸡妈妈",img:"ck",r:"C",p:5,d:"奶鸡（♣）消除时，再 +1 出牌（和奶蛙池给的出牌一起算，每关最多 2）",burst:(x,f,G)=>{if(f===2&&bcap("h")){G.handsLeft++;return"+1 出牌"}}},
+ ck:{t:"奶蛙池",n:"奶鸡妈妈",img:"ck",r:"C",p:5,d:"奶鸡（♣）消除时，倍率再 +4",burst:(x,f)=>{if(f===2){x.mult+=4;return"+4 倍率"}}},
  ctcc:{t:"奶蛙池",n:"招财猫",img:"ctcc",r:"C",p:5,d:"奶猫（♥）消除时 +2 金币（消除给的金币每关最多 6）",burst:(x,f,G)=>{if(f===1){const g=bgold(2);if(g)return`+${g} 金币`}}},
  n3:{t:"奶蛙池",n:"青蛙合唱团",img:"n3",r:"R",p:7,d:"奶蛙（♠）消除时 倍率 ×2",burst:(x,f)=>{if(f===0){x.mult*=2;return"×2 倍率"}}},
  hrd:{t:"奶蛙池",n:"独角马",img:"hrd",r:"C",p:5,d:"奶马（♦）消除时 筹码 +100",burst:(x,f)=>{if(f===3){x.chips+=100;return"+100 筹码"}}},
@@ -236,7 +237,7 @@ Object.assign(PARTNERS,{
  v_vamps:{t:"压牌",n:"星夜吸血鬼",img:"v_vamps",r:"E",p:9,d:"连续压住时，每连一次伤害再 ×1.2（叠乘）",hand:x=>{if(x.streak>1){const m=Math.round(Math.pow(1.2,x.streak-1)*100)/100;x.mult*=m;return`连压 ×${m}`}}},
  /* 奶蛙池 */
  ckar:{t:"奶蛙池",n:"极光奶鸡",img:"ckar",r:"R",p:6,d:"奶蛙池消除时，往池里放一只王（跟谁都能凑）",burst:(x,f,G)=>{if(G.pool.length<7){G.pool.push(4);renderPool(true);return"放进一只王"}}},
- ctar:{t:"奶蛙池",n:"极光奶猫",img:"ctar",r:"R",p:6,d:"奶猫（♥）消除时，倍率 +5，弃牌 +1（弃牌和奶蛙池给的一起算，每关最多 3）",burst:(x,f,G)=>{if(f===1){x.mult+=5;if(bcap("d")){G.discLeft++;return"+5 倍率 · 弃牌 +1"}return"+5 倍率"}}},
+ ctar:{t:"奶蛙池",n:"极光奶猫",img:"ctar",r:"R",p:5,d:"奶猫（♥）消除时，倍率 +5",burst:(x,f)=>{if(f===1){x.mult+=5;return"+5 倍率"}}},
  hrar:{t:"奶蛙池",n:"极光奶马",img:"hrar",r:"R",p:7,d:"奶马（♦）消除时 筹码 ×2",burst:(x,f)=>{if(f===3){x.chips*=2;return"筹码 ×2"}}},
  c2:{t:"奶蛙池",n:"薄荷奶蛙",img:"c2",r:"C",p:4,d:"奶蛙池里有 5 只以上时，倍率 +10",hand:(x,G)=>{if(G.pool.length>=5){x.mult+=10;return"+10 倍率"}}},
  /* 花色 */

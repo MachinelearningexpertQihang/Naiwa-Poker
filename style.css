@@ -859,3 +859,50 @@ body.lite .pedRb{animation:none}
 @keyframes steamB{0%,100%{opacity:.3}50%{opacity:.55}}
 body.lite .cSteam{animation:none;opacity:.4}
 .cBath{background:var(--bg,#dff1ff)!important;color:#1d1418!important}
+
+/* ===================== 2.4 ===================== */
+/* 长按图片不弹看大图 */
+#stage img{-webkit-touch-callout:none;-webkit-user-drag:none}
+.card img,.pCard img,.tok img,.foeImg img,.flip img{pointer-events:none}
+/* 闪 / 金 / 彩 角标 */
+.edMk{position:absolute;left:3px;top:54px;z-index:9;width:24px;height:24px;border-radius:50%;font-size:14px;line-height:24px;text-align:center;font-style:normal;color:#fff;box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.edMk.foil{background:#3f97ff}
+.edMk.gold{background:linear-gradient(#ffe880,#e09a08);color:#5a3500;text-shadow:none}
+.edMk.poly{background:conic-gradient(#ff4f7b,#ffb83f,#ffe24a,#5aff8a,#3fb8ff,#b05aff,#ff4f7b)}
+.card.mini .edMk{width:18px;height:18px;font-size:11px;line-height:18px;left:2px;top:38px}
+/* 彩卡：一圈转动的彩虹边；金卡：金边 + 金光 */
+.card.ed-poly .cIn{box-shadow:inset 0 0 0 5px #fff}
+.card.ed-poly .cWob::after{content:"";position:absolute;inset:-3px;border-radius:12px;padding:4px;pointer-events:none;z-index:7;background:conic-gradient(from var(--pa,0deg),#ff4f7b,#ffb83f,#ffe24a,#5aff8a,#3fb8ff,#b05aff,#ff4f7b);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:polyRim 3s linear infinite}
+@keyframes polyRim{to{filter:hue-rotate(360deg)}}
+.card.ed-gold .cIn{box-shadow:inset 0 0 0 4px #e0a412,inset 0 0 0 6px #fff4b8}
+.card.ed-gold .cWob::after{content:"";position:absolute;inset:-2px;border-radius:11px;pointer-events:none;z-index:7;box-shadow:0 0 0 3px #f2c230,0 0 14px 2px rgba(255,200,40,.75)}
+body.lite .card.ed-poly .cWob::after{animation:none}
+/* 背景：太暗的场景提亮（迷雾森林最暗） */
+#bgimg .bgL{transition:opacity 1.2s ease,filter 1.2s}
+#bgimg[data-bg=forest] .bgL{filter:brightness(1.75) saturate(1.15)}
+#bgimg[data-bg=low1] .bgL{filter:brightness(1.6) saturate(1.1)}
+#bgimg[data-bg=castle] .bgL,#bgimg[data-bg=lava] .bgL,#bgimg[data-bg=low0] .bgL{filter:brightness(1.35)}
+#bgimg[data-bg=forest] .bgShade,#bgimg[data-bg=low1] .bgShade{opacity:.55}
+/* 奶蛙池：格子用家族色填底，挨着的两只发光，消除时炸开 */
+.tok:not(.e){background:linear-gradient(var(--fc),var(--fc)) ,var(--ink);background-blend-mode:normal;position:relative}
+.tok:not(.e)::before{content:"";position:absolute;inset:0;background:var(--ink);opacity:.55;z-index:0}
+.tok img{position:relative;z-index:1}
+.tok.two{box-shadow:inset 0 0 0 3px var(--fc),0 0 10px 2px var(--fc);animation:tokTwo 1s ease-in-out infinite alternate}
+@keyframes tokTwo{to{box-shadow:inset 0 0 0 3px #fff,0 0 16px 4px var(--fc)}}
+body.lite .tok.two{animation:none}
+.plFam{opacity:.95}
+#pool.plHit{animation:plHit .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes plHit{30%{transform:scale(1.06) rotate(-1deg)}60%{transform:scale(.98) rotate(.6deg)}}
+.plBoom{position:absolute;left:50%;top:58px;width:0;height:0;pointer-events:none;z-index:20}
+.plBoom .pbRing{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:6px solid var(--fc);animation:pbRing .7s ease-out forwards}
+.plBoom .pbRing.r2{border-color:#fff;animation-delay:.08s;opacity:0}
+@keyframes pbRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.2);opacity:0}}
+.plBoom img{position:absolute;left:-28px;top:-28px;width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 0 6px var(--fc));animation:pbImg .8s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes pbImg{0%{transform:translate(calc(var(--j)*46px),0) scale(.6)}35%{transform:translate(calc(var(--j)*58px),-10px) scale(1.35)}100%{transform:translate(0,-44px) scale(.2);opacity:0}}
+.plBoom b{position:absolute;left:-90px;width:180px;top:-18px;text-align:center;font-size:30px;color:#fff;-webkit-text-stroke:2px var(--fc);text-shadow:0 3px 0 rgba(0,0,0,.5);animation:pbTxt .85s ease-out forwards}
+@keyframes pbTxt{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.25);opacity:1}70%{transform:scale(1)}100%{transform:translateY(-26px);opacity:0}}
+/* 手牌：打出去就能三消的牌 */
+.bstMk{position:absolute;left:-6px;bottom:18px;z-index:10;width:26px;height:26px;border-radius:50%;background:var(--fc);color:#2a1a20;font-size:15px;line-height:26px;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff,0 0 10px 2px var(--fc);animation:bstMk 1.1s ease-in-out infinite alternate}
+@keyframes bstMk{to{transform:scale(1.15)}}
+body.lite .bstMk{animation:none}
+.pop.burst{font-size:26px;padding:4px 12px}

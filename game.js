@@ -174,7 +174,7 @@ async function playSel(){const cs=selCards();const lv=lvNow();if(!cs.length||G.b
   if(c.seal==="coin"&&!rp){const gv=G.partners.includes("ckg")?6:3;G.gold+=gv;popOn(el,`+${gv} 金币`,"gold");SFX.coin();await sleep(180)}
   for(const id of G.partners){const P=PARTNERS[id];if(P.card){x.self=G.pst[id]=(G.pst[id]||{});let t;try{t=P.card(x,c,G)}catch(e){}if(t){x.mult=r1(x.mult);popOn(el,t,popCls(t));partnerPulse(id);t.includes("×")?SFX.xmult():SFX.mult(2);setCM(x);await sleep(190)}}}
   }
-  c.age=0;const n=1+(c.seal==="frog"?1:0)+G.partners.filter(id=>PARTNERS[id].poolX).length;for(let q=0;q<n;q++){const got=poolAdd(famOf(c));renderPool(true);for(const f of got){x.bursts++;const bt=applyBurst(f,x);SFX.burst();bgKick(.25);popOn($("#pool"),`${FAMS[f].n}消除：${bt||FAMS[f].burst.replace(/（.*）/,"")}`,"burst");renderSide2();setCM(x);await sleep(300);
+  c.age=0;const n=1+(c.seal==="frog"?1:0)+G.partners.filter(id=>PARTNERS[id].poolX).length;for(let q=0;q<n;q++){const got=poolAdd(famOf(c));renderPool(true);for(const f of got){x.bursts++;const bt=applyBurst(f,x);SFX.burst(f,x.bursts);try{poolBoom(f,x.bursts)}catch(e){}bgKick(.25);popOn($("#pool"),`${FAMS[f].n}消除：${bt||FAMS[f].burst}`,"burst");renderSide2();setCM(x);await sleep(300);
    for(const id of G.partners){const P=PARTNERS[id];if(P.burst){x.self=G.pst[id]=(G.pst[id]||{});const t=P.burst(x,f,G);if(t){partnerPulse(id,t);SFX.mult(2);renderSide2();setCM(x);await sleep(220)}}}}}}
  for(const c of G.hand){if(c.en==="steel"){x.mult=r1(x.mult*1.5);const el=$(`#hand .card[data-id="${c.id}"]`);popOn(el,"钢 ×1.5","xm");SFX.xmult();setCM(x);await sleep(200)}for(const id of G.partners){const P=PARTNERS[id];if(P.held){x.self=G.pst[id]=(G.pst[id]||{});const t=P.held(x,c,G);if(t){const el=$(`#hand .card[data-id="${c.id}"]`);popOn(el,t,popCls(t));partnerPulse(id);setCM(x);await sleep(190)}}}}
  for(const id of G.partners){const P=PARTNERS[id];if(P.hand){x.self=G.pst[id]=(G.pst[id]||{});const t=P.hand(x,G);if(t){partnerPulse(id,t);t.includes("×")?SFX.xmult():SFX.mult(3);setCM(x);await sleep(260)}}}
@@ -213,12 +213,12 @@ async function finalPhase(){await foeKO();SFX.bad();await sleep(300);
 const r1=v=>Math.round(v*10)/10;
 const popCls=t=>t.includes("×")?"xm":t.includes("倍率")?"mult":t.includes("金币")?"gold":"chip";
 function renderSide2(){const h=$(".sdCnt.h b"),d=$(".sdCnt.d b");if(h)h.textContent=G.handsLeft;if(d)d.textContent=G.discLeft}
-/* 2.4 奶蛙池消除给的出牌 / 弃牌 / 金币，每关有上限（不然配偷吃奶鸡、乌鸡太逆天） */
-const BCAP={h:2,d:3,g:6};
+/* 2.4 奶蛙池消除不再给出牌 / 弃牌；消除给的金币每关最多 6（不然配乌鸡、招财猫太逆天） */
+const BCAP={g:6};
 function bcOf(){const key=[G.loop||0,G.lvIdx,G.blind,G.boss||""].join("_");if(!G.bc||G.bc.key!==key)G.bc={key,h:0,d:0,g:0};return G.bc}
 function bcap(k){const b=bcOf();if(b[k]>=BCAP[k])return false;b[k]++;return true}
 function bgold(n){const b=bcOf();const g=Math.max(0,Math.min(n,BCAP.g-b.g));b.g+=g;G.gold+=g;return g}
-function applyBurst(f,x){if(f===0||f===4)x.mult+=4;else if(f===3)x.chips+=30;else if(f===1){if(bcap("d"))G.discLeft++;else{x.chips+=20;return"弃牌到顶了，筹码 +20"}}else if(f===2){if(bcap("h"))G.handsLeft++;else{x.chips+=20;return"出牌到顶了，筹码 +20"}}return""}
+function applyBurst(f,x){if(f===0||f===4)x.mult+=4;else if(f===3)x.chips+=30;else if(f===1)x.chips+=40;else if(f===2)x.mult+=3;return""}
 function poolAdd(f){const P=G.pool;let at=P.length;for(let i=P.length-1;i>=0;i--)if(P[i]===f){at=i+1;break}P.splice(at,0,f);const out=[];
  for(let g=0;g<6;g++){let hit=-1,fam=-1;for(let i=0;i+3<=P.length;i++){const w=P.slice(i,i+3);const real=w.filter(v=>v!==4);if(!real.length||real.every(v=>v===real[0])){hit=i;fam=real.length?real[0]:4;break}}if(hit<0)break;P.splice(hit,3);out.push(fam)}
  while(P.length>7)P.shift();return out}
