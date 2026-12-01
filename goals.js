@@ -29,7 +29,7 @@ ACH.push(
  {id:"dm8",n:"一个亿",d:"一局总伤害破 1 亿",ok:()=>G&&G.stats&&(G.stats.dmg||0)>=1e8});
 
 /* ---------- 4 号榜：总伤害 ---------- */
-LB.BOARDS[4]={n:"总伤害",u:"点",d:"一局里所有出牌加起来的伤害（无尽模式接着算）"};
+/* 2.5：「总伤害」榜删掉了——B站每个游戏只有 1、2、3 号三个榜位，4 号交不上去 */
 LB.CAP4=2000000000;
 {const _sb=LB.submit;LB.submit=function(b,score){if(b!==4)return _sb.apply(this,arguments);const cap=this.CAP;this.CAP=this.CAP4;try{return _sb.call(this,b,score)}finally{this.CAP=cap}}}
-{const _o=LB.onRunEnd;LB.onRunEnd=function(){const r=_o.apply(this,arguments);try{const d=Math.floor((G&&G.stats&&G.stats.dmg)||0);if(d>0)this.submit(4,d)}catch(e){}return r}}
+
