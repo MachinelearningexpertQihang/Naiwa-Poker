@@ -26,3 +26,6 @@ LETTERS.unshift({id:"v25",t:"2.5 更新：5 个新伙伴",from:"奶蛙工作室"
  "<span class='lt2'>· <b>清池工</b>：一手里消除 2 次以上，筹码 +80。</span>",
  "<span class='lt2'>· <b>小步快跑</b>：每关第一次压住对手，自己永久倍率 +1，最多 +20。</span>",
  "觉得好玩就转发给朋友吧，谢谢你！"]});
+
+/* ---------- 排行榜：大分按「万」记以后，把最好成绩重新交一次 ---------- */
+try{if(typeof M!=="undefined"&&M&&!M.lbFix25){M.lbFix25=1;M.lbSync={};saveMeta()}}catch(e){}

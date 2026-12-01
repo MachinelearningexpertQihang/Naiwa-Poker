@@ -908,3 +908,4 @@ body.lite .bstMk{animation:none}
 .pop.burst{font-size:26px;padding:4px 12px}
 .box.letter{max-height:680px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .letter p .lt2{font-size:19px;line-height:1.5;display:block}
+.lbNote{display:block;margin-top:4px;font-size:12px;line-height:1.4;opacity:.65}
