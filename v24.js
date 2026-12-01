@@ -42,3 +42,19 @@ function poolBoom(f,n){const pl=$("#pool");if(!pl)return;const F=FAMS[f]||FAMS[0
 {const _rpt=renderPartners;renderPartners=function(){const r=_rpt.apply(this,arguments);try{const box=$("#partners");if(!box)return r;const kids=[...box.children].filter(e=>e.classList.contains("pCard")||e.classList.contains("pSlot"));
  const n=kids.length,W=640,cw=100;let step=cw+12;if(n>1&&n*cw+(n-1)*12>W)step=(W-cw)/(n-1);
  kids.forEach((e,i)=>{e.style.marginLeft=i?`${step-cw-12}px`:"";e.style.zIndex=String(i+1)})}catch(e){}return r}}
+
+/* ---------- 2.4 信箱：谢谢大家 + 这次更新了什么 ---------- */
+LETTERS.unshift({id:"v24",t:"2.4 更新：谢谢你来玩",from:"奶蛙工作室",body:[
+ "谢谢你一直在玩《奶蛙牌》！大家的每一条评论、每一个 bug 反馈我们都认真看了，这一版好多改动就是大家提出来的。",
+ "如果你觉得好玩，<b>转发给一起打掼蛋的朋友</b>，就是对我们最大的支持。",
+ "<b>这次更新了什么</b>",
+ "<span class='lt2'>· <b>压牌改成牌型优先</b>：牌型大的直接压牌型小的，对子能压单张，三张能压对子；同牌型再比点数，炸弹照样压一切。</span>",
+ "<span class='lt2'>· <b>奶蛙池</b>：消除不再给出牌和弃牌，奶猫消除改成筹码 +40，奶鸡消除改成倍率 +3。池里快凑齐的两只会发光，手牌里打出去就能三消的牌会亮「消」，消除时动静和声音都更大了。</span>",
+ "<span class='lt2'>· <b>闪卡、金卡、彩卡</b>：牌上有字了，彩卡一圈彩虹边，金卡一圈金边。彩卡改成 ×1.2，卡包里也少出一点。</span>",
+ "<span class='lt2'>· <b>伙伴最多带 8 个</b>（负色也算）。多了会叠着排，不会再挡住奶蛙池。</span>",
+ "<span class='lt2'>· <b>太强的伙伴削了一点</b>：偷吃奶鸡、乌鸡、招财猫、盾斗士、深渊龙蛙、残破的初号机。负色也更难刷到了。</span>",
+ "<span class='lt2'>· <b>难度</b>：前几站稍微难一点，第 7 站以后更难，对手出的牌也更凶。</span>",
+ "<span class='lt2'>· <b>修了几个问题</b>：排行榜「最痛一手」只记早期成绩；迷雾森林背景太黑；长按扑克牌会弹出图片。</span>",
+ "<span class='lt2'>· 在 B站 里玩，关注一下我们就能开局。</span>",
+ "有什么想法继续告诉我们，下一版见！",
+ "B站关注我们：<b>乔乔 奶蛙工作室</b>　<b>龙井茉莉 奶蛙工作室</b>"]});
